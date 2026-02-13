@@ -2,10 +2,12 @@ package com.sid_upadhyayula.azure_springboot.api;
 
 import com.sid_upadhyayula.azure_springboot.model.*;
 import com.sid_upadhyayula.azure_springboot.store.*;
-import com.sid_upadhyayula.azure_springboot.model.OpsEventCreateRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+
+import com.sid_upadhyayula.azure_springboot.model.*;
+import java.util.stream.Collectors;
 
 import java.util.List;
 import java.util.Map;
@@ -30,6 +32,21 @@ public class OpsEventsController {
     @GetMapping(value = "/events", produces = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE})
     public List<OpsEvent> listEvents() {
         return store.all();
+    }
+    
+    @GetMapping(value = "/events.xml", produces = MediaType.APPLICATION_XML_VALUE)
+    public OpsEventsXmlResponse listEventsXml() {
+        var xmlEvents = store.all().stream()
+                .map(e -> new OpsEventXml(
+                        e.getId(),
+                        e.getTimestamp() == null ? null : e.getTimestamp().toString(),
+                        e.getService(),
+                        e.getSeverity(),
+                        e.getMessage()
+                ))
+                .collect(Collectors.toList());
+
+        return new OpsEventsXmlResponse(xmlEvents);
     }
 
     @PostMapping(value = "/events",
