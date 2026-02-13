@@ -1,3 +1,7 @@
 spring:
   application:
     name: azure-springboot
+
+app:
+  jwt:
+    secret: "change-me-to-a-long-random-string-change-me-to-a-long-random-string"
